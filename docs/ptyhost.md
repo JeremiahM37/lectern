@@ -306,7 +306,7 @@ profile (its SQLite database), and the relay a sandbox hook starts.
 - The browser suite runs `e2e/test_pty_backend.py` against a real server with
   `LECTERN_SESSION_BACKEND=pty`; the rest of it now uses `term-server` instead
   of ttyd.
-- CI: `windows-latest` and `macos-latest` jobs run the backend, PTY host, web
+- CI: `windows-latest` and `macos-15-intel` jobs run the backend, PTY host, web
   terminal, Git Bash, local runtime and smoke tests. The reviewed isolated
   Linux runner is unchanged, except that it no longer requires ttyd.
 

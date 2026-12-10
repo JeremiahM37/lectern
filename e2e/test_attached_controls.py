@@ -162,14 +162,17 @@ def test_hosted_attachment_keeps_controls_hint_visible_in_narrow_terminal(real_t
     try:
         d.wait('AGENT_READY')
         d.wait('Ctrl+] m')
-        assert 'Ctrl+] m' in d.screen.display[0]
+        assert 'Real terminal' in d.screen.display[0]
+        assert 'Ctrl+] m' in d.screen.display[1]
         d.resize(45,24)
         d.wait('Ctrl+] m')
-        assert 'Ctrl+] m' in d.screen.display[0]
+        assert 'Real terminal' in d.screen.display[0]
+        assert 'Ctrl+] m' in d.screen.display[1]
         d.send('draft before controls')
         d.send('\x1dm');d.wait('Send message')
         d.send('\x1b');d.wait_gone('Send message');d.wait('Ctrl+] m')
-        assert 'Ctrl+] m' in d.screen.display[0]
+        assert 'Real terminal' in d.screen.display[0]
+        assert 'Ctrl+] m' in d.screen.display[1]
         d.send(' after');d.send('\x1d\x1d')
         wait_bytes(output,b'draft before controls after\x1d')
         d.send('\x02d');d.proc.wait(timeout=10)

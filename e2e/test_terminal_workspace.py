@@ -368,10 +368,9 @@ while True:
     try:
         for cols, rows in [(240,50),(72,22),(180,44),(90,30)]:
             fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
-            # Native attach wraps the session in a private tmux whose status
-            # line shows the controls shortcut, so the client of the agent's
-            # own tmux is one row shorter than the terminal around it.
-            native_size = f'{cols}x{rows-1}'
+            # Native attach reserves separate rows for the saved name and
+            # controls, leaving the agent's tmux two rows shorter.
+            native_size = f'{cols}x{rows-2}'
             # Attachment includes an HTTP resolution step. Wait for the
             # actual client/resize instead of assuming it finished in 400ms.
             deadline=time.monotonic()+10

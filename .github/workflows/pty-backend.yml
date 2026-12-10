@@ -20,7 +20,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # Keep native macOS checks on the Intel pool: macos-latest currently
+        # targets arm64 and can exhaust its queue without ever starting a job.
+        # Release builds still produce both darwin/amd64 and darwin/arm64.
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
