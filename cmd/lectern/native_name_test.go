@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JeremiahM37/lectern/v2/internal/testutil"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -53,6 +54,10 @@ func TestNamedBareAttachmentKeepsNameAboveAgentAndShortcuts(t *testing.T) {
 }
 
 func TestNamedTmuxAttachmentHasLiteralNameAboveHints(t *testing.T) {
+	if os.Getenv("ADK_TEST_ISOLATED") != "1" {
+		t.Skip("real tmux checks run in the reviewed isolated runner")
+	}
+	testutil.RequireIsolated(t)
 	tmux, err := exec.LookPath("tmux")
 	if err != nil {
 		t.Skip("tmux required")

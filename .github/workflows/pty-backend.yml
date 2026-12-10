@@ -45,4 +45,4 @@ jobs:
         shell: bash
         env:
           LECTERN_PTYHOST_TESTS: "1"
-        run: go test -count=1 -v -run '^TestBareAttachmentControls' ./cmd/lectern/
+        run: go test -count=1 -v -run '^TestBareAttachmentControls|^TestNamedBareAttachment|^TestAttachmentName' ./cmd/lectern/
