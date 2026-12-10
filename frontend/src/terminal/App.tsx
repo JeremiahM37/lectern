@@ -610,7 +610,7 @@ export function TerminalApp({
       .then((data) => {
         setInfo(data);
         setNotice("");
-        document.title = data.tmux_session + " · Lectern";
+        document.title = (data.name || data.tmux_session) + " · Lectern";
       })
       .catch((error) => {
         if (!abort.signal.aborted) {
@@ -1166,8 +1166,8 @@ export function TerminalApp({
         <a href="/" title={t("terminalPage.header.back")}>
           ◈ lectern
         </a>
-        <span id="identity">
-          {info ? info.tmux_session + " · " + info.target : t("terminalPage.status.connecting")}
+        <span id="identity" title={info ? (info.name || info.tmux_session) + " · " + info.target : undefined}>
+          {info ? (info.name || info.tmux_session) + " · " + info.target : t("terminalPage.status.connecting")}
         </span>
         <span id="connection" role="status">
           {state?.connected

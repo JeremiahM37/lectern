@@ -94,6 +94,18 @@ def open_terminal(page, t):
     expect(page.locator('#agent-terminal .xterm-screen')).to_contain_text('$',timeout=10000)
     page.locator('#agent-terminal').click()
 
+def test_saved_session_name_above_terminal(page, real_terminal):
+    t = real_terminal
+    name = "日本語 · " + "A long saved session name " * 6
+    assert page.request.patch(f"{t['url']}/api/sessions/{t['id']}", data={'name': name}).ok
+    for width in (390, 1280):
+        page.set_viewport_size({'width': width, 'height': 850})
+        open_terminal(page, t)
+        expect(page.locator('#identity')).to_have_text(name + ' · terminal-local')
+        expect(page).to_have_title(name + ' · Lectern')
+        assert page.locator('#identity').bounding_box()['y'] < page.locator('#agent-terminal').bounding_box()['y']
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
 def _cleanup_tmux(real_tmux, env, tmux_dir):
     """Kill exact sessions on each socket created by this fixture."""
     for socket_path in Path(tmux_dir).glob('tmux-*/default'):

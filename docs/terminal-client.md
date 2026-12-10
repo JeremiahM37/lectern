@@ -60,6 +60,11 @@ CLI flags.
 
 Run `lectern` in an interactive terminal, or `lectern console`, for the live
 dashboard. It opens on Sessions, groups by project, and refreshes automatically.
+A session attachment shows its saved session name above the terminal. Long
+names are clipped to the available width; the menu and leave shortcuts keep
+their own row. The name is read when attaching, so reattach after renaming a
+session. Both the control plane and the attaching client need this update;
+older servers fall back to the session ID.
 A single left-click on a session row attaches in the current terminal.
 Click a group heading to fold it; use arrows/j/k to select a session for preview
 without attaching. **Ctrl+], then d** comes back to the same selection.

@@ -7,6 +7,7 @@ export interface TerminalInfo {
   kind: string;
   id: string;
   tmux_session: string;
+  name?: string;
   target: string;
   workdir: string;
   terminal_url: string;

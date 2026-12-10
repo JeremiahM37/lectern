@@ -36,6 +36,7 @@ type nativeControls struct {
 	// Local marks an attachment to this machine's private local runtime,
 	// whose address and credential `lectern split` asks for afresh.
 	Local bool
+	Name  string
 }
 
 func nativeControlsOff() bool {
@@ -67,6 +68,9 @@ func startAttachment(argv []string, controls *nativeControls, replace bool) erro
 	if !interactiveTerminal() {
 		warnNativeControls("this is not an interactive terminal")
 		return directAttachment(argv, replace)
+	}
+	if controls.Name == "" {
+		controls.Name = attachmentName(*controls)
 	}
 	tmuxPath, err := exec.LookPath("tmux")
 	if err != nil || bareForced() {
@@ -360,6 +364,13 @@ func (p *nativeWrapPlan) tmuxConfig() string {
 		// of the binary, ID or address has to survive the status format.
 		hint = "#[fg=colour214,bold]#(\"" + strings.ReplaceAll(p.statusScript, "#", "##") + "\")#[default]" + hint
 	}
+	nameConfig := ""
+	if name := cleanAttachmentName(p.controls.Name); name != "" {
+		// A separate row leaves the menu/leave keys visible even at narrow widths.
+		name = strings.ReplaceAll(name, "#", "##")
+		nameConfig = "set -g status 2\nset -g status-format[0] " + shellq.Quote(" #[bold]"+name+"#[default]") +
+			"\nset -g status-format[1] '#{E:status-left}'"
+	}
 	return strings.Join([]string{
 		// This private client wrapper owns scrollback. Without mouse reports,
 		// Windows Terminal/xterm translate wheel motion in the alternate screen
@@ -416,6 +427,7 @@ func (p *nativeWrapPlan) tmuxConfig() string {
 		"set -g window-status-current-format ''",
 		// Polls the "needs you" note; the rest of the bar never changes.
 		"set -g status-interval 5",
+		nameConfig,
 		"set -g escape-time 0",
 		"",
 	}, "\n")

@@ -27,6 +27,14 @@ func TestWorkspaceFilesReadActualTargetAndStayWithinRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	base := fmt.Sprintf("/api/term/session/%d", session.ID)
+	var info struct {
+		Name        string `json:"name"`
+		TmuxSession string `json:"tmux_session"`
+	}
+	h.decode("GET", base+"/info", nil, 200, &info)
+	if info.Name != "files" || info.TmuxSession != "file-session" {
+		t.Fatalf("terminal must distinguish the saved name from the tmux ID: %+v", info)
+	}
 	filename := "Résumé's $(touch owned).txt"
 	payload := []byte("<script>not code</script>\x00\xff")
 	if err := os.WriteFile(filepath.Join(root, filename), payload, 0600); err != nil {

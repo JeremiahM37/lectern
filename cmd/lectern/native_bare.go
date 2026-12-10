@@ -136,7 +136,7 @@ func (c *bareClient) run(argv []string, replace bool) error {
 	if w, h, err := term.GetSize(c.outFd); err == nil && w > 0 && h > 1 {
 		c.cols, c.rows = w, h
 	}
-	conn, err := webterm.Open(argv, self, c.cols, max(1, c.rows-1))
+	conn, err := webterm.Open(argv, self, c.cols, max(1, c.rows-1-c.headerRows()))
 	if err != nil {
 		return err
 	}
@@ -146,8 +146,9 @@ func (c *bareClient) run(argv []string, replace bool) error {
 	}
 	c.links = &linkEnv{kind: controls.Kind, id: controls.ID, base: strings.TrimRight(controls.Base, "/"),
 		token: controls.Token, dir: c.linkDir, ui: c}
-	agent := newBarePane(c, conn, true, "agent", c.cols, max(1, c.rows-1))
+	agent := newBarePane(c, conn, true, "agent", c.cols, max(1, c.rows-1-c.headerRows()))
 	c.panes = []*barePane{agent}
+	c.layout()
 
 	if c.original, err = term.MakeRaw(int(c.in.Fd())); err != nil {
 		conn.Close()
@@ -1081,7 +1082,7 @@ func (c *bareClient) split(dir byte) {
 	} else if c.dir != dir {
 		dir = c.dir
 	}
-	w, h := c.cols, max(1, c.rows-1)
+	w, h := c.cols, max(1, c.rows-1-c.headerRows())
 	c.mu.Unlock()
 	c.say("Opening a shell where the agent is…")
 	go func() {

@@ -237,8 +237,16 @@ func cursorNumber(style vt.CursorStyle, blink bool) int {
 // layout gives every pane its rectangle above the key bar: one pane fills
 // it; more sit side by side (|) or stacked (-) with a one-cell rule between.
 // Caller holds c.mu.
+func (c *bareClient) headerRows() int {
+	if c.controls.Name != "" && c.rows >= 3 {
+		return 1
+	}
+	return 0
+}
+
 func (c *bareClient) layout() {
-	w, h := max(1, c.cols), max(1, c.rows-1)
+	top := c.headerRows()
+	w, h := max(1, c.cols), max(1, c.rows-1-top)
 	n := len(c.panes)
 	if n == 0 {
 		return
@@ -246,7 +254,7 @@ func (c *bareClient) layout() {
 	pos := 0
 	for i, p := range c.panes {
 		if n == 1 {
-			p.resize(0, 0, w, h)
+			p.resize(0, top, w, h)
 			continue
 		}
 		if c.dir == '|' {
@@ -255,7 +263,7 @@ func (c *bareClient) layout() {
 			if i < avail%n {
 				size++
 			}
-			p.resize(pos, 0, size, h)
+			p.resize(pos, top, size, h)
 			pos += size + 1
 		} else {
 			avail := max(n, h-(n-1))
@@ -263,7 +271,7 @@ func (c *bareClient) layout() {
 			if i < avail%n {
 				size++
 			}
-			p.resize(0, pos, w, size)
+			p.resize(0, top+pos, w, size)
 			pos += size + 1
 		}
 	}
@@ -288,6 +296,10 @@ func (c *bareClient) render() {
 		b.WriteString("\x1b[0m\x1b[H\x1b[2J")
 		c.cache = map[*barePane][]string{}
 		c.lastBar = ""
+		if c.headerRows() != 0 {
+			name := ansi.Truncate(" "+cleanAttachmentName(c.controls.Name), c.cols, "…")
+			fmt.Fprintf(&b, "\x1b[1;1H%s\x1b[1m%s%s\x1b[0m", barStyle, name, strings.Repeat(" ", max(0, c.cols-ansi.StringWidth(name))))
+		}
 	}
 	for _, p := range c.panes {
 		p.mu.Lock()
@@ -315,7 +327,7 @@ func (c *bareClient) render() {
 		b.WriteString("\x1b[0;38;5;240m")
 		for _, p := range c.panes[:len(c.panes)-1] {
 			if c.dir == '|' {
-				for r := 0; r < c.rows-1; r++ {
+				for r := c.headerRows(); r < c.rows-1; r++ {
 					fmt.Fprintf(&b, "\x1b[%d;%dH│", r+1, p.x+p.w+1)
 				}
 			} else {

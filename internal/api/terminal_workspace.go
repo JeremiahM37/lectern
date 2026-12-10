@@ -74,11 +74,19 @@ func (s *Server) terminalInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	dir, _, _ := s.terminalDirectory(kind, id)
+	name := att.TmuxSession
+	if kind == "session" || kind == "session-shell" {
+		if n, err := strconv.ParseInt(id, 10, 64); err == nil {
+			if row, err := s.DB.Session(n); err == nil && strings.TrimSpace(row.Name) != "" {
+				name = row.Name
+			}
+		}
+	}
 	shellURL := ""
 	if kind == "session" || kind == "attempt" {
 		shellURL = "/term/" + kind + "-shell/" + id
 	}
-	writeJSON(w, 200, map[string]any{"kind": kind, "id": id, "tmux_session": att.TmuxSession, "target": target.Name,
+	writeJSON(w, 200, map[string]any{"kind": kind, "id": id, "name": name, "tmux_session": att.TmuxSession, "target": target.Name,
 		"workdir": dir, "terminal_url": att.BasePath(), "shell_url": shellURL, "attach_argv": argv,
 		"files_available": path.IsAbs(dir) && target.Kind != "sandbox",
 		"desktop_uri":     "lectern://attach/" + kind + "/" + id,

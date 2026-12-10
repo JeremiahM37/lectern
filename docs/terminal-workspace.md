@@ -12,6 +12,10 @@ connect when selected), and the workspace supports links such as
 identity. All JavaScript, fonts, PDF rendering, and terminal add-ons ship in the
 binary; clients do not contact a CDN.
 
+A popped-out terminal shows the saved session name in its header and browser
+tab title. Reload the view to pick up a rename. The internal workspace keeps
+the same name on its existing terminal tab.
+
 - Drop files or paste screenshots to upload original bytes into the session
   directory (or the current attempt's worktree). A successful upload pastes a
   shell-quoted target path with **no Enter**. Transfer failures stay visible.
