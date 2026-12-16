@@ -12,7 +12,7 @@ func TestTerminalTabScriptQuotesContextAndPreservesArguments(t *testing.T) {
 	dir := t.TempDir()
 	executable := filepath.Join(dir, "client's executable")
 	evidence := filepath.Join(dir, "evidence")
-	if err := os.WriteFile(executable, []byte("#!/bin/sh\nprintf '%s\\n' \"$LECTERN_API\" \"$LECTERN_AUTH_TOKEN\" \"$LECTERN_ATTACH_HOST\" \"${TMUX-unset}\" \"$@\" > \"$EVIDENCE\"\n"), 0700); err != nil {
+	if err := os.WriteFile(executable, []byte("#!/bin/sh\nprintf '%s\\n' \"$LECTERN_API\" \"$LECTERN_AUTH_TOKEN\" \"$LECTERN_ATTACH_HOST\" \"${LECTERN_PROFILE-unset}\" \"${TMUX-unset}\" \"$@\" > \"$EVIDENCE\"\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
 	launchDir := filepath.Join(dir, "launch")
@@ -20,7 +20,7 @@ func TestTerminalTabScriptQuotesContextAndPreservesArguments(t *testing.T) {
 	script := filepath.Join(launchDir, "open.sh")
 	api := "http://localhost:9110/$(touch never)'"
 	token := "private'$(touch never)"
-	body := terminalTabScript(executable, api, token, "ssh-alias", "session", "42", script, launchDir)
+	body := terminalTabScript(executable, api, token, "ssh-alias", "home's", "session", "42", script, launchDir)
 	os.WriteFile(script, []byte(body), 0700)
 	cmd := exec.Command("/bin/sh", script)
 	cmd.Env = append(os.Environ(), "EVIDENCE="+evidence, "TMUX=old-workspace")
@@ -31,7 +31,7 @@ func TestTerminalTabScriptQuotesContextAndPreservesArguments(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got) != strings.Join([]string{api, token, "ssh-alias", "unset", "attach", "session", "42", ""}, "\n") {
+	if string(got) != strings.Join([]string{api, token, "ssh-alias", "home's", "unset", "attach", "session", "42", ""}, "\n") {
 		t.Fatalf("arguments changed: %q", got)
 	}
 	if _, err := os.Stat(launchDir); !os.IsNotExist(err) {

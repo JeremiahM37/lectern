@@ -242,6 +242,7 @@ listens on 127.0.0.1 only).
 | [Full guide](docs/guide.md) | Everything in depth: sessions, tasks, auth, phone alerts, delegated builds, local models |
 | [Use from claude.ai / ChatGPT](docs/use-from-chat.md) | The chat connector: setup, what a chat can do, troubleshooting |
 | [Terminal client](docs/terminal-client.md) | Dashboard keys, multi-window, `lectern claude`, send-file |
+| [Profiles](docs/profiles.md) | Save several Lectern servers by name and open one with `lectern --NAME` |
 | [Agents](docs/agents.md) | Catalog, capabilities per agent, custom agents |
 | [Scribe](docs/scribe.md) | Lectern's own coding agent (`lectern code`): terminal, headless/CI, and inside Lectern sessions |
 | [Mobile sessions](docs/mobile-sessions.md) | Chat cards, approvals, voice mode |

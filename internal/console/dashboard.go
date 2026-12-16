@@ -160,6 +160,7 @@ type promotionPreviewMsg struct {
 	err  error
 }
 type dashboard struct {
+	profile                        string
 	focusSessionID                 string
 	client                         *Client
 	attach                         func(string, string) error
@@ -291,6 +292,9 @@ type DashboardOptions struct {
 	// soon as the dashboard has loaded (`lectern restore ID` for a session
 	// whose own conversation cannot be found).
 	HistorySessionID string
+	// Profile names the saved server this dashboard shows (`lectern --NAME`),
+	// so the title says which Lectern you are looking at.
+	Profile string
 }
 
 // RunDashboard uses a full-screen renderer that owns raw mode, resizing and the
@@ -343,6 +347,7 @@ func newDashboardOpts(c *Client, opts DashboardOptions) *dashboard {
 	m.historySessionID = opts.HistorySessionID
 	m.popup = opts.Popup
 	m.cwd = opts.Cwd
+	m.profile = opts.Profile
 	m.agentState = map[string]map[string]string{}
 	m.mods = newModState(c)
 	if kind := controlsKind(opts.FocusKind); kind != "" && opts.FocusID != "" {
@@ -1487,6 +1492,9 @@ func (m *dashboard) View() string {
 		return "Lectern\nResize to at least 35 × 12.\nq to quit"
 	}
 	title := accent.Bold(true).Render(" ◆ Lectern")
+	if m.profile != "" {
+		title += muted.Render(" · " + m.profile)
+	}
 	connection := "Connecting…"
 	if !m.updated.IsZero() {
 		connection = "LIVE · " + m.updated.Format("15:04:05")

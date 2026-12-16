@@ -41,7 +41,7 @@ func openDesktopTerminal(base, token, kind, id string) error {
 		return err
 	}
 	script := filepath.Join(dir, "open.sh")
-	if err = os.WriteFile(script, []byte(terminalTabScript(executable, base, token, os.Getenv("LECTERN_ATTACH_HOST"), kind, id, script, dir)), 0700); err != nil {
+	if err = os.WriteFile(script, []byte(terminalTabScript(executable, base, token, os.Getenv("LECTERN_ATTACH_HOST"), os.Getenv("LECTERN_PROFILE"), kind, id, script, dir)), 0700); err != nil {
 		os.RemoveAll(dir)
 		return err
 	}

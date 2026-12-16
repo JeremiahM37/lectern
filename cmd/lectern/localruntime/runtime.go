@@ -218,7 +218,7 @@ func localEnv(tmuxDir string) []string {
 	blocked := map[string]bool{
 		"LECTERN_API": true, "LECTERN_ATTACH_HOST": true, "LECTERN_DB": true,
 		"LECTERN_HOST": true, "LECTERN_PORT": true, "LECTERN_BASE_URL": true,
-		"LECTERN_AUTH_TOKEN": true, "LECTERN_LOCAL_ENGINE": true,
+		"LECTERN_AUTH_TOKEN": true, "LECTERN_LOCAL_ENGINE": true, "LECTERN_PROFILE": true,
 		"TMUX": true, "TMUX_TMPDIR": true,
 	}
 	out := make([]string, 0, len(os.Environ()))

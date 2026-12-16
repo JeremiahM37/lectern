@@ -58,7 +58,7 @@ var reservedVerbs = map[string]bool{
 	"autonomy-overlay": true, "autonomy-overlay-inspect": true,
 	"local": true, "up": true, "doctor": true, "serve": true, "attach": true, "split": true, "browse": true,
 	"mcp": true, "version": true, "--version": true, "-v": true, "relay": true, "update": true,
-	"backup": true,
+	"backup": true, "profile": true,
 	// Scribe, Lectern's coding agent (code.go).
 	"code": true, "scribe": true,
 	// localCommand's own subcommands (cmd/lectern/local_cli.go), a different
@@ -139,11 +139,27 @@ func main() {
 	if len(os.Args) > 1 && (os.Args[1] == "autonomy-overlay" || os.Args[1] == "autonomy-overlay-inspect") {
 		os.Exit(autonomyOverlayCommand(os.Args[1], os.Args[2:], os.Stdout, os.Stderr))
 	}
+	// A profile (--profile NAME, --NAME or LECTERN_PROFILE) picks which
+	// Lectern the client commands talk to (profile.go). It sets LECTERN_API
+	// and the rest before anything below reads them, help and config included.
+	if rest, err := useProfile(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "lectern: "+err.Error())
+		os.Exit(2)
+	} else {
+		os.Args = append([]string{os.Args[0]}, rest...)
+	}
 	// Help never starts a runtime or needs a server (help.go).
 	if len(os.Args) > 1 && !strings.HasPrefix(os.Args[1], "--local") && os.Args[1] != "--hosted-attach" && os.Args[1] != "relay" {
 		if code, handled := helpCommand(os.Args[1:], os.Stdout, os.Stderr); handled {
 			os.Exit(code)
 		}
+	}
+	if len(os.Args) > 1 && os.Args[1] == "profile" {
+		if err := profileCommand(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "lectern profile: "+err.Error())
+			os.Exit(1)
+		}
+		return
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	slog.SetDefault(log)

@@ -798,6 +798,12 @@ running:
 lectern: using the Lectern service on :9110; `lectern local …` uses your private runtime
 ```
 
+To switch between several servers, save each one as a profile and pick it
+per command: `lectern profile add home --api http://homeserver:9110
+--attach-host homeserver`, then `lectern --home` opens that server's
+dashboard while plain `lectern` keeps using this one. See
+[profiles.md](profiles.md).
+
 ## Review live code changes
 
 On a session or project, press `v` for live Git review. Left/right changes files,

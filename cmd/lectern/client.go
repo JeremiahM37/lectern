@@ -556,5 +556,6 @@ func runConsoleDashboard(cfg *config.Config, base, token string, local bool, opt
 		opts.InitialSessionID = os.Getenv("LECTERN_INITIAL_SESSION")
 	}
 	opts.Cwd = dashboardCwd(base, local)
+	opts.Profile = os.Getenv("LECTERN_PROFILE")
 	return console.RunDashboardWithOptions(console.New(base, token), os.Stdin, os.Stdout, opts)
 }

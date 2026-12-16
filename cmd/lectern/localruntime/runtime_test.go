@@ -81,6 +81,17 @@ func TestLocalEnvUsesPrivateTmuxNamespace(t *testing.T) {
 	}
 }
 
+// A client profile (cmd/lectern/profile.go) picks a server for this shell's
+// commands; the private runtime's agents must not inherit it.
+func TestLocalEnvDropsTheClientProfile(t *testing.T) {
+	t.Setenv("LECTERN_PROFILE", "home")
+	for _, item := range localEnv("/private/lectern/tmux") {
+		if strings.HasPrefix(item, "LECTERN_PROFILE=") {
+			t.Fatalf("local runtime inherited %s", item)
+		}
+	}
+}
+
 func TestEngineConfigPointsHooksAtItsOwnPort(t *testing.T) {
 	// What config.Load produces in the engine: LECTERN_PORT is stripped by
 	// localEnv, so both bases name the default port.
