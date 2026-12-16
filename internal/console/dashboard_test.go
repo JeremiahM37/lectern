@@ -968,3 +968,17 @@ func TestSortByAgentMenuNoOpWhenMenuUnset(t *testing.T) {
 		t.Fatalf("expected unchanged order, got %#v", got)
 	}
 }
+
+// `lectern --NAME` says which saved server the dashboard shows.
+func TestDashboardTitleNamesTheProfile(t *testing.T) {
+	m := newDashboardOpts(New("http://unused", ""), DashboardOptions{Profile: "home"})
+	m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
+	if first := strings.SplitN(ansi.Strip(m.View()), "\n", 2)[0]; !strings.Contains(first, "◆ Lectern · home") {
+		t.Fatalf("title %q does not name the profile", first)
+	}
+	m = newDashboardOpts(New("http://unused", ""), DashboardOptions{})
+	m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
+	if first := strings.SplitN(ansi.Strip(m.View()), "\n", 2)[0]; strings.Contains(first, "Lectern ·") {
+		t.Fatalf("title %q has a profile without one", first)
+	}
+}

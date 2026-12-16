@@ -63,12 +63,19 @@ func cleanTerminalError(b []byte) string { return strings.TrimSpace(string(b)) }
 
 // The private launch script keeps credentials out of argv and tmux command
 // text. It removes only its own generated files before starting the attachment.
-func terminalTabScript(executable, base, token, host, kind, id, script, dir string) string {
+// profile carries a saved server's whole setup (profile.go), its proxy
+// included, into the new window, whose environment is not this process's.
+func terminalTabScript(executable, base, token, host, profile, kind, id, script, dir string) string {
+	profileLine := "unset LECTERN_PROFILE\n"
+	if profile != "" {
+		profileLine = "export LECTERN_PROFILE=" + shellq.Quote(profile) + "\n"
+	}
 	return "#!/bin/sh\n" +
 		"export LECTERN_API=" + shellq.Quote(base) + "\n" +
 		"export LECTERN_AUTH_TOKEN=" + shellq.Quote(token) + "\n" +
 		"export LECTERN_ATTACH_HOST=" + shellq.Quote(host) + "\n" +
 		"export LECTERN_TAB_VIEW=1\n" +
+		profileLine +
 		"unset TMUX TMUX_PANE LECTERN_INITIAL_BATCH LECTERN_INITIAL_SESSION\n" +
 		"rm -f -- " + shellq.Quote(script) + "\nrmdir -- " + shellq.Quote(dir) + "\n" +
 		shellq.Quote(executable) + " attach " + shellq.Quote(kind) + " " + shellq.Quote(id) + "\n" +
@@ -80,7 +87,7 @@ func createTerminalTab(tmux string, prefix []string, target, executable, base, t
 		return err
 	}
 	script := filepath.Join(dir, "open.sh")
-	if err = os.WriteFile(script, []byte(terminalTabScript(executable, base, token, os.Getenv("LECTERN_ATTACH_HOST"), kind, id, script, dir)), 0700); err != nil {
+	if err = os.WriteFile(script, []byte(terminalTabScript(executable, base, token, os.Getenv("LECTERN_ATTACH_HOST"), os.Getenv("LECTERN_PROFILE"), kind, id, script, dir)), 0700); err != nil {
 		os.RemoveAll(dir)
 		return err
 	}

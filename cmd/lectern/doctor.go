@@ -211,6 +211,13 @@ func doctorCommand(cfg *config.Config, args []string) error {
 	if explicit == "" {
 		choice = chooseServer(ctx, cfg)
 	}
+	if name := os.Getenv("LECTERN_PROFILE"); name != "" {
+		where := ""
+		if path, err := profilesPath(); err == nil {
+			where = " from " + path
+		}
+		checks = append(checks, check("profile", true, name+where+" — sets the server, token and attach host below", ""))
+	}
 	checks = append(checks, serverChecks(explicit, choice, localStatus(ctx))...)
 	base, token := liveEndpoint(ctx, cfg, choice)
 	if base == "" {

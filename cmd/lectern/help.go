@@ -404,6 +404,41 @@ For just this computer, lectern up is simpler.`,
 		Examples: []string{"lectern account add claude work"},
 	},
 	{
+		Name: "profile", Group: groupProjects, Synopsis: "profile list | add | remove",
+		Summary: "Save other Lectern servers by name, then open one with lectern --NAME",
+		Usage: []string{
+			"lectern profile list",
+			"lectern profile add NAME --api URL [--attach-host SSH_ALIAS] [--proxy URL] [--token-file PATH] [--env KEY=VALUE] [--unset KEY]",
+			"lectern profile remove NAME",
+			"lectern --NAME [COMMAND]   (or lectern --profile NAME [COMMAND], or LECTERN_PROFILE=NAME)",
+		},
+		About: `A profile is a Lectern server you use often: home, work, a team server.
+"lectern --NAME" opens its dashboard, and "lectern --NAME COMMAND" runs any
+client command against it (attach, api, restore, doctor, ...). Plain
+"lectern" keeps using the server it always did.
+
+A profile sets LECTERN_API, LECTERN_AUTH_TOKEN and LECTERN_ATTACH_HOST for
+that one command. A setting it leaves out is cleared, never inherited, so
+one server's token or SSH alias does not reach another.
+
+  --api URL            The server's address, for example http://homeserver:9110
+  --attach-host ALIAS  The SSH alias attach uses for sessions on that server
+  --proxy URL          Reach the server through this proxy (http, https,
+                       socks5), for example a second tailnet's SOCKS5 port
+  --token-file PATH    Read the server's token from this file
+  --env KEY=VALUE      Set another variable for that server's commands
+  --unset KEY          Clear one, for example a setting meant for another server
+
+Profiles are saved in profiles.json in Lectern's config folder (LECTERN_PROFILES
+names another file). "lectern profile list" shows where.`,
+		Examples: []string{
+			"lectern profile add home --api http://homeserver:9110 --attach-host homeserver",
+			"lectern --home",
+			"lectern --home attach session 12",
+			"lectern profile add lab --api http://100.64.0.7:9110 --proxy socks5://127.0.0.1:1055",
+		},
+	},
+	{
 		Name: "api", Group: groupAdvanced, Synopsis: "api METHOD PATH",
 		Summary:  "Call Lectern's HTTP API",
 		Usage:    []string{"lectern api METHOD /path [JSON|@FILE|-]"},
@@ -541,7 +576,8 @@ Run "lectern help COMMAND" or "lectern COMMAND --help" for details.
 
 Commands use your private Lectern on this computer. LECTERN_API=URL (with
 LECTERN_AUTH_TOKEN) points them at a Lectern server elsewhere instead, and
-"lectern doctor" says which one they use.
+"lectern doctor" says which one they use. Save servers you use often as
+profiles ("lectern help profile"), then "lectern --NAME" opens one.
 `)
 }
 
